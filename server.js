@@ -24,10 +24,20 @@ const app = express();
 app.set("pusher", pusher);
 
 app.use(cors({
-  origin: ["https://dev-collab-frontend-alpha.vercel.app", "http://localhost:5173"],
+  origin: ["https://dev-collab-frontend-alpha.vercel.app", "https://dev-collab-fyp.vercel.app", "http://localhost:5173"],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,
 }));
+
+// Ensure DB is connected before handling any request (critical for serverless environments like Vercel)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 app.use(express.json());
 app.use(activityMiddleware);
 
