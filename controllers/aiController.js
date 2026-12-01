@@ -41,8 +41,8 @@ async function callGemini(contents, systemInstruction) {
 
       if (data.error) {
         lastError = new Error(data.error.message || `Gemini API error with ${model}`);
-        // If model not found or deprecated, try next model in fallback list
-        if (data.error.code === 404) {
+        // If model not found, overloaded, or rate-limited, try next model in fallback list
+        if ([404, 429, 503].includes(data.error.code)) {
           continue;
         }
         throw lastError;
